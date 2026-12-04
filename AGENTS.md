@@ -26,9 +26,24 @@ DESIGN.md               design system + web-designer rules: READ IT for any visu
    - **Dates:** `<title>`, hero chip `📅`, the footer, booking deadlines in the text, and the `data-deadline` + `data-text` attributes on `<p class="cd">`.
    - **Prices:** hero chip `от … ₪` (= the cheapest total), the room cards (`.price`), the price tables in `#price` (participation + accommodation = total), and the notes under the tables. **Recalculate every total** and say in your summary which numbers you changed.
    - **Contacts:** organiser cards (`wa.me` links + the visible numbers) and the `#contacts` buttons.
-3. **Russian text, existing tone.** Short sentences. Use «ёлочки» for quotes, `₪`/`€` after the number, and a non-breaking-space style thousands separator `4 500`.
+3. **Russian text, existing tone** (Hebrew on `he/index.html`, see below). Short sentences. Use «ёлочки» for quotes, `₪`/`€` after the number, and a non-breaking-space style thousands separator `4 500`.
 4. **Never** add tracking scripts, external JS/CSS, forms that collect data, or links you weren't given.
 5. Don't touch `assets/` unless the request is about design that should apply to every tour.
+
+## Hebrew version (he/index.html)
+
+The root tour has a Hebrew copy at `he/index.html` (`lang="he" dir="rtl"`, URL `…/snow-tour-france/he/`). A big yellow `<a class="lang">` button in the top corner of each page switches between the two languages.
+- **Every change to `index.html` must also go into `he/index.html`:** text, prices, dates, photos, sections. Do both in the same request. `tools/check.py` fails if the prices of the two pages differ.
+- Hebrew style:
+  - natural, correct Hebrew, addressing the reader in the plural (כתבו, בחרו), not in the masculine singular;
+  - numbers with a comma, `4,550 ₪`, `1,260 €`;
+  - keep Latin place names as they are (Alpe d’Huez, Pic Blanc);
+  - Anna is «אנה מלגורסקי».
+- Paths in `he/` go one level up: `../img/…`, `../assets/…`.
+- Only on request: other tours get no translation.
+
+## Big edits
+Never write a whole page in one `write_file` call: a long answer gets cut off and the edit is lost. Create the file with its first part, then add the rest with `edit_file`, one or two sections per call.
 
 ## Photos
 

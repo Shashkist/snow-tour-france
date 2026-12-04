@@ -76,6 +76,27 @@ def check_page(page: Path):
 pages = [ROOT / "index.html"] + sorted(p for p in ROOT.glob("*/index.html") if p.parent.name not in ("tools", "assets"))
 for pg in pages:
     check_page(pg)
+
+
+# Translations: <lang>/index.html is the same tour as the page one level up (he/ = Hebrew of the root page).
+# Every price must be the same in both, so a price edit can't land in one language only.
+MONEY = re.compile(r"(\d[\d\s  ,.]*\d|\d)\s*(?:<[^>]*>\s*)*(₪|€)")
+
+
+def money(page: Path) -> list:
+    text = re.sub(r"<!--.*?-->", "", page.read_text(encoding="utf-8"), flags=re.S)
+    return sorted(re.sub(r"\D", "", n) + cur for n, cur in MONEY.findall(text))
+
+
+for tr in sorted(ROOT.glob("*/index.html")):
+    if tr.parent.name in ("he", "en") and (tr.parent.parent / "index.html").exists():
+        src = tr.parent.parent / "index.html"
+        a, b = money(src), money(tr)
+        if a != b:
+            only_a = sorted(set(a) - set(b)) or "(same values, different count)"
+            only_b = sorted(set(b) - set(a))
+            problems.append(f"{tr.relative_to(ROOT)}: prices differ from {src.relative_to(ROOT)}: "
+                            f"only in the original {only_a}; only in the translation {only_b}. Update both pages.")
 for img in ROOT.rglob("img/*"):
     if img.is_file() and img.stat().st_size > MAX_IMG:
         problems.append(f"{img.relative_to(ROOT)}: {img.stat().st_size // 1024} KB is too big (max {MAX_IMG // 1024} KB), resize it")
